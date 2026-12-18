@@ -13,7 +13,7 @@ export class Atmosphere {
   }
 
   buildStars() {
-    const count = 420;
+    const count = 520;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
@@ -25,7 +25,7 @@ export class Atmosphere {
 
     for (let i = 0; i < count; i++) {
       // Distribute in a large sphere shell around the scene
-      const r = 8 + Math.random() * 18;
+      const r = 10 + Math.random() * 22;
       const theta = Math.random() * Math.PI * 2;
       const phi = Math.acos(2 * Math.random() - 1);
       positions[i * 3] = r * Math.sin(phi) * Math.cos(theta);
@@ -93,7 +93,7 @@ export class Atmosphere {
 
   buildDust() {
     // A closer layer of soft floating motes
-    const count = 120;
+    const count = 160;
     const positions = new Float32Array(count * 3);
     const colors = new Float32Array(count * 3);
     const sizes = new Float32Array(count);
@@ -104,9 +104,9 @@ export class Atmosphere {
     const tmp = new THREE.Color();
 
     for (let i = 0; i < count; i++) {
-      positions[i * 3] = (Math.random() - 0.5) * 8;
+      positions[i * 3] = (Math.random() - 0.5) * 12;
       positions[i * 3 + 1] = Math.random() * 5 - 1.5;
-      positions[i * 3 + 2] = (Math.random() - 0.5) * 6;
+      positions[i * 3 + 2] = (Math.random() - 0.5) * 8;
 
       tmp.copy(Math.random() > 0.5 ? c1 : c2);
       const b = 0.25 + Math.random() * 0.45;
@@ -170,8 +170,8 @@ export class Atmosphere {
   }
 
   buildGroundGlow() {
-    // Soft radial glow beneath the flower
-    const geo = new THREE.PlaneGeometry(6, 6);
+    // Soft radial glow beneath the flower garden
+    const geo = new THREE.PlaneGeometry(12, 8);
     const mat = new THREE.ShaderMaterial({
       uniforms: {
         uTime: { value: 0 }
@@ -188,12 +188,13 @@ export class Atmosphere {
         varying vec2 vUv;
         void main() {
           vec2 p = vUv - 0.5;
+          p.x *= 1.4;
           float d = length(p);
-          float glow = smoothstep(0.45, 0.0, d);
+          float glow = smoothstep(0.48, 0.0, d);
           glow = pow(glow, 1.8);
           float pulse = 0.85 + 0.15 * sin(uTime * 0.8);
-          vec3 col = mix(vec3(0.25, 0.05, 0.18), vec3(0.55, 0.12, 0.35), smoothstep(0.3, 0.0, d));
-          gl_FragColor = vec4(col * pulse, glow * 0.35);
+          vec3 col = mix(vec3(0.25, 0.05, 0.18), vec3(0.55, 0.12, 0.35), smoothstep(0.35, 0.0, d));
+          gl_FragColor = vec4(col * pulse, glow * 0.32);
         }
       `,
       transparent: true,

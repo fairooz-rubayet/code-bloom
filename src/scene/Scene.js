@@ -14,14 +14,14 @@ export class SceneManager {
     this.userInteracting = false;
     this.idleTimer = null;
     this.focusTarget = new THREE.Vector3(0, 1.0, 0);
-    this.defaultCameraPos = new THREE.Vector3(0, 1.2, 5.4);
+    this.defaultCameraPos = new THREE.Vector3(0, 1.8, 8.5);
     this.defaultTarget = new THREE.Vector3(0, 1.0, 0);
     this.dpr = Math.min(window.devicePixelRatio || 1, 2);
     this.running = false;
     this.disposed = false;
 
     this.scene = new THREE.Scene();
-    this.scene.fog = new THREE.FogExp2(0x0a050f, 0.035);
+    this.scene.fog = new THREE.FogExp2(0x0a050f, 0.028);
 
     this.initRenderer();
     this.camera = createCamera(this.canvas);
@@ -68,8 +68,8 @@ export class SceneManager {
     this.controls.zoomSpeed = 0.7;
     this.controls.panSpeed = 0.5;
     this.controls.enablePan = false;
-    this.controls.minDistance = 2.6;
-    this.controls.maxDistance = 9.5;
+    this.controls.minDistance = 3.5;
+    this.controls.maxDistance = 14.0;
     this.controls.minPolarAngle = Math.PI * 0.18;
     this.controls.maxPolarAngle = Math.PI * 0.88;
     this.controls.target.copy(this.defaultTarget);

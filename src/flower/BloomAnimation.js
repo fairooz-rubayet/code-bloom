@@ -13,9 +13,10 @@ export class BloomAnimation {
   constructor(tulip, options = {}) {
     this.tulip = tulip;
     this.reducedMotion = !!options.reducedMotion;
+    this.delay = options.delay ?? 0;
 
-    this.duration = this.reducedMotion ? 0.01 : 6.5; // seconds for full bloom
-    this.time = 0;
+    this.duration = this.reducedMotion ? 0.01 : (options.duration ?? 6.5); // seconds for full bloom
+    this.time = -this.delay;
     this.progress = 0;
     this.playing = false;
     this.completed = false;
@@ -27,7 +28,7 @@ export class BloomAnimation {
   }
 
   play() {
-    this.time = 0;
+    this.time = -this.delay;
     this.progress = 0;
     this.playing = true;
     this.completed = false;
@@ -36,7 +37,7 @@ export class BloomAnimation {
 
   replay() {
     // Restart from a closed state with a small cinematic reset feel
-    this.time = 0;
+    this.time = -this.delay;
     this.progress = 0;
     this.playing = true;
     this.completed = false;
@@ -59,7 +60,8 @@ export class BloomAnimation {
     }
 
     this.time += delta;
-    const t = Math.min(this.time / this.duration, 1);
+    const local = Math.max(0, this.time);
+    const t = Math.min(local / this.duration, 1);
 
     // Overall eased progress
     this.progress = easeInOutCubic(t);
@@ -70,7 +72,7 @@ export class BloomAnimation {
 
     this.tulip.setBloom(this.progress, { stemProgress, petalProgress });
 
-    if (t >= 0.999 && !this.completed) {
+    if (t >= 0.999 && this.time >= 0 && !this.completed) {
       this.completed = true;
       this.playing = false;
       this.progress = 1;

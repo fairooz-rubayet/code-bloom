@@ -6,35 +6,62 @@ import { updateASCIIMaterial } from './ASCIIMaterial.js';
 import { shimmerTexture, createASCIITexture } from './ASCIITexture.js';
 
 export class Tulip {
-  constructor(scene) {
+  constructor(scene, options = {}) {
     this.scene = scene;
+    this.options = options;
     this.group = new THREE.Group();
-    this.group.name = 'tulip';
+    this.group.name = options.name || 'tulip';
     this.scene.add(this.group);
 
     this.petals = []; // { group, mesh, material, map, type, index, closed, open }
     this.materials = [];
     this.maps = [];
 
-    this.swayPhase = Math.random() * Math.PI * 2;
+    this.swayPhase = options.swayPhase ?? Math.random() * Math.PI * 2;
+    this.swayAmount = options.swayAmount ?? 1;
+    this.seed = options.seed ?? Math.floor(Math.random() * 1000);
+
+    const p = options.palette || {};
+    this.palette = {
+      outer: p.outer || ['#d84b86', '#c94a84', '#de5a96'],
+      outerGlow: p.outerGlow || ['#ff7fbc', '#ff6fb2', '#ff8ac5'],
+      inner: p.inner || ['#e86aa5', '#d45f98', '#ef78b0'],
+      innerGlow: p.innerGlow || ['#ff9fd0', '#ff8fc4', '#ffa8d6'],
+      accent: p.accent || '#7ff2e6',
+      stem: p.stem || '#3f8f5a',
+      stemGlow: p.stemGlow || '#7fe09a',
+      stemAccent: p.stemAccent || '#baffc9',
+      leaf: p.leaf || '#3f9a5f',
+      leafGlow: p.leafGlow || '#84e8a0',
+      leafAccent: p.leafAccent || '#c8ffd8',
+      core: p.core || '#ffd27a',
+      coreGlow: p.coreGlow || '#ffe0a0'
+    };
 
     this.buildStem();
     this.buildLeaves();
     this.buildPetals();
     this.buildCore();
 
-    // Overall placement: base near ground
-    this.group.position.set(0, -1.35, 0);
+    // Overall placement
+    const pos = options.position || { x: 0, y: -1.35, z: 0 };
+    this.group.position.set(pos.x, pos.y, pos.z);
+
+    const s = options.scale ?? 1;
+    this.group.scale.setScalar(s);
+    this.baseScale = s;
+
+    this.group.rotation.y = options.rotationY ?? 0;
   }
 
   buildStem() {
     this.stem = createStem({
-      height: 2.35,
+      height: this.options.stemHeight ?? 2.35,
       radiusBottom: 0.075,
       radiusTop: 0.042,
-      color: '#3f8f5a',
-      glowColor: '#7fe09a',
-      accentColor: '#baffc9'
+      color: this.palette.stem,
+      glowColor: this.palette.stemGlow,
+      accentColor: this.palette.stemAccent
     });
     this.group.add(this.stem.mesh);
     this.materials.push(this.stem.material);
@@ -57,7 +84,7 @@ export class Tulip {
         rotZ: 0.35,
         rotX: 0.25,
         scale: 1.0,
-        seed: 101
+        seed: this.seed + 101
       },
       {
         name: 'leaf-right',
@@ -71,7 +98,7 @@ export class Tulip {
         rotZ: -0.42,
         rotX: 0.30,
         scale: 0.95,
-        seed: 202
+        seed: this.seed + 202
       }
     ];
 
@@ -82,9 +109,9 @@ export class Tulip {
         arch: cfg.arch,
         twist: cfg.twist,
         curl: cfg.curl,
-        color: '#3f9a5f',
-        glowColor: '#84e8a0',
-        accentColor: '#c8ffd8',
+        color: this.palette.leaf,
+        glowColor: this.palette.leafGlow,
+        accentColor: this.palette.leafAccent,
         textureSeed: cfg.seed,
         uvScale: [1.1, 3.4],
         name: cfg.name
@@ -110,16 +137,16 @@ export class Tulip {
 
     // Outer petals: larger, wrap around
     const outerConfigs = [
-      { angle: 0,                 color: '#d84b86', glow: '#ff7fbc', height: 1.55, width: 0.95, curl: 0.62 },
-      { angle: (Math.PI * 2) / 3, color: '#c94a84', glow: '#ff6fb2', height: 1.52, width: 0.92, curl: 0.60 },
-      { angle: (Math.PI * 4) / 3, color: '#de5a96', glow: '#ff8ac5', height: 1.58, width: 0.96, curl: 0.64 }
+      { angle: 0,                 color: this.palette.outer[0], glow: this.palette.outerGlow[0], height: 1.55, width: 0.95, curl: 0.62 },
+      { angle: (Math.PI * 2) / 3, color: this.palette.outer[1], glow: this.palette.outerGlow[1], height: 1.52, width: 0.92, curl: 0.60 },
+      { angle: (Math.PI * 4) / 3, color: this.palette.outer[2], glow: this.palette.outerGlow[2], height: 1.58, width: 0.96, curl: 0.64 }
     ];
 
     // Inner petals: slightly smaller, offset rotation, different tones
     const innerConfigs = [
-      { angle: Math.PI / 3,       color: '#e86aa5', glow: '#ff9fd0', height: 1.38, width: 0.80, curl: 0.52 },
-      { angle: Math.PI,           color: '#d45f98', glow: '#ff8fc4', height: 1.35, width: 0.78, curl: 0.50 },
-      { angle: (Math.PI * 5) / 3, color: '#ef78b0', glow: '#ffa8d6', height: 1.40, width: 0.82, curl: 0.54 }
+      { angle: Math.PI / 3,       color: this.palette.inner[0], glow: this.palette.innerGlow[0], height: 1.38, width: 0.80, curl: 0.52 },
+      { angle: Math.PI,           color: this.palette.inner[1], glow: this.palette.innerGlow[1], height: 1.35, width: 0.78, curl: 0.50 },
+      { angle: (Math.PI * 5) / 3, color: this.palette.inner[2], glow: this.palette.innerGlow[2], height: 1.40, width: 0.82, curl: 0.54 }
     ];
 
     const makePetalSet = (configs, type, radiusOffset, openAngleBase, zOffset) => {
@@ -133,8 +160,8 @@ export class Tulip {
           belly: 0.62,
           color: cfg.color,
           glowColor: cfg.glow,
-          accentColor: '#7ff2e6',
-          textureSeed: (type === 'outer' ? 10 : 50) + i * 13,
+          accentColor: this.palette.accent,
+          textureSeed: this.seed + (type === 'outer' ? 10 : 50) + i * 13,
           uvScale: [2.1, 3.0],
           name: `${type}-petal-${i}`
         });
@@ -200,17 +227,17 @@ export class Tulip {
     const map = createASCIITexture({
       width: 256,
       height: 256,
-      tint: '#ffd27a',
-      accent: '#fff2b0',
+      tint: this.palette.core,
+      accent: this.palette.coreGlow,
       fontSize: 16,
       lineHeight: 20,
       mode: 'petal',
-      seed: 999
+      seed: this.seed + 999
     });
     // Simple glowing material for the core
     const mat = new THREE.MeshBasicMaterial({
       map,
-      color: 0xffe0a0,
+      color: new THREE.Color(this.palette.coreGlow),
       transparent: true,
       opacity: 0.85,
       blending: THREE.AdditiveBlending,
@@ -223,7 +250,7 @@ export class Tulip {
   }
 
   getFocusPoint() {
-    return new THREE.Vector3(0, 1.0, 0);
+    return new THREE.Vector3(this.group.position.x, this.group.position.y + 2.35, this.group.position.z);
   }
 
   /**
@@ -290,17 +317,18 @@ export class Tulip {
 
   update(elapsed, cameraPos) {
     // Gentle breathing / floating
-    const breathe = 1 + Math.sin(elapsed * 1.2) * 0.008;
-    this.group.scale.set(breathe, 1 + Math.sin(elapsed * 1.2 + 0.4) * 0.006, breathe);
+    const breathe = 1 + Math.sin(elapsed * 1.2 + this.swayPhase) * 0.008;
+    const sy = 1 + Math.sin(elapsed * 1.2 + 0.4 + this.swayPhase) * 0.006;
+    this.group.scale.set(this.baseScale * breathe, this.baseScale * sy, this.baseScale * breathe);
 
     // Gentle sway
-    this.group.rotation.z = Math.sin(elapsed * 0.55 + this.swayPhase) * 0.025;
-    this.group.rotation.x = Math.sin(elapsed * 0.38 + this.swayPhase * 0.7) * 0.012;
+    this.group.rotation.z = Math.sin(elapsed * 0.55 + this.swayPhase) * 0.025 * this.swayAmount;
+    this.group.rotation.x = Math.sin(elapsed * 0.38 + this.swayPhase * 0.7) * 0.012 * this.swayAmount;
 
     // Subtle petal breathing (alive feeling) - apply as offset from bloom base
     for (const petal of this.petals) {
       const d = petal.data;
-      const phase = d.index * 0.9 + (d.type === 'inner' ? 1.5 : 0);
+      const phase = d.index * 0.9 + (d.type === 'inner' ? 1.5 : 0) + this.swayPhase;
       const flutter = Math.sin(elapsed * 1.4 + phase) * 0.008;
       const flutterZ = Math.cos(elapsed * 1.1 + phase * 0.8) * 0.005;
       const baseX = petal.baseRotX ?? petal.group.rotation.x;
@@ -322,10 +350,12 @@ export class Tulip {
 
     // Periodically shimmer a texture (cheap, staggered)
     // Only shimmer one texture per frame
-    const idx = Math.floor(elapsed * 2) % this.maps.length;
-    if (this._lastShimmerIdx !== idx) {
-      shimmerTexture(this.maps[idx], elapsed);
-      this._lastShimmerIdx = idx;
+    if (this.maps.length) {
+      const idx = Math.floor(elapsed * 2 + this.seed) % this.maps.length;
+      if (this._lastShimmerIdx !== idx) {
+        shimmerTexture(this.maps[idx], elapsed);
+        this._lastShimmerIdx = idx;
+      }
     }
   }
 }

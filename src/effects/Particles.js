@@ -1,50 +1,26 @@
 import * as THREE from 'three';
 
-const GLYPHS = ['0', '1', '{', '}', '<', '>', '/', '*', '+', '·', ';', '=', '(', ')', '#', '%'];
-
-function makeGlyphTexture() {
-  const size = 64;
-  const canvas = document.createElement('canvas');
-  canvas.width = size;
-  canvas.height = size;
-  const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, size, size);
-
-  // soft glow
-  const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
-  g.addColorStop(0, 'rgba(255,255,255,1)');
-  g.addColorStop(0.3, 'rgba(255,255,255,0.8)');
-  g.addColorStop(0.7, 'rgba(255,255,255,0.15)');
-  g.addColorStop(1, 'rgba(255,255,255,0)');
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, size, size);
-
-  // glyph
-  const ch = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-  ctx.font = 'bold 28px "JetBrains Mono", monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = 'rgba(255,255,255,0.95)';
-  ctx.fillText(ch, size / 2, size / 2 + 1);
-
-  const tex = new THREE.CanvasTexture(canvas);
-  tex.needsUpdate = true;
-  return tex;
-}
-
 export class Particles {
-  constructor(scene, tulip) {
+  constructor(scene, tulip, options = {}) {
     this.scene = scene;
     this.tulip = tulip;
-    this.count = 90;
+    this.count = options.count ?? 60;
+    this.origin = options.origin ? options.origin.clone() : new THREE.Vector3(0, 0, 0);
+    this.spread = options.spread ?? 0.35;
+    this.yMin = options.yMin ?? -1.35;
+    this.yMax = options.yMax ?? 1.2;
     this.group = new THREE.Group();
     this.group.name = 'particles';
     this.scene.add(this.group);
 
-    this._init();
+    this._init(options.palette);
   }
 
-  _init() {
+  setOrigin(v) {
+    this.origin.copy(v);
+  }
+
+  _init(palette) {
     // Create a few glyph textures and pick randomly per particle by using vertex colors only
     // (single texture keeps it simple). We'll use one shared soft-glyph texture.
     // Make a small atlas-like texture with a few glyphs baked in? Simpler: one generic glow-glyph texture.
@@ -63,16 +39,16 @@ export class Particles {
     this.baseY = new Float32Array(this.count);
     this.life = new Float32Array(this.count);
 
-    const palette = [
-      new THREE.Color('#ff7fbe'),
-      new THREE.Color('#d88aff'),
-      new THREE.Color('#ffb0d8'),
-      new THREE.Color('#7ff2e6'),
-      new THREE.Color('#a6ffcb')
-    ];
+    const paletteColors = (palette && palette.length ? palette : [
+      '#ff7fbe',
+      '#d88aff',
+      '#ffb0d8',
+      '#7ff2e6',
+      '#a6ffcb'
+    ]).map(c => new THREE.Color(c));
 
     for (let i = 0; i < this.count; i++) {
-      this._resetParticle(i, positions, colors, sizes, speeds, offsets, radii, palette, true);
+      this._resetParticle(i, positions, colors, sizes, speeds, offsets, radii, paletteColors, true);
     }
 
     const geo = new THREE.BufferGeometry();
@@ -124,7 +100,7 @@ export class Particles {
     this.group.add(this.points);
 
     this.geo = geo;
-    this.palette = palette;
+    this.palette = paletteColors;
   }
 
   _makeSharedTexture() {
@@ -159,14 +135,14 @@ export class Particles {
 
   _resetParticle(i, positions, colors, sizes, speeds, offsets, radii, palette, randomY = false) {
     const angle = Math.random() * Math.PI * 2;
-    const r = 0.05 + Math.random() * 0.35;
-    const yMin = -1.35;
-    const yMax = 1.2;
+    const r = 0.05 + Math.random() * this.spread;
+    const yMin = this.yMin;
+    const yMax = this.yMax;
     const y = randomY ? (yMin + Math.random() * (yMax - yMin)) : (yMin + Math.random() * 0.2);
 
-    positions[i * 3] = Math.cos(angle) * r;
+    positions[i * 3] = this.origin.x + Math.cos(angle) * r;
     positions[i * 3 + 1] = y;
-    positions[i * 3 + 2] = Math.sin(angle) * r;
+    positions[i * 3 + 2] = this.origin.z + Math.sin(angle) * r;
 
     const c = palette[Math.floor(Math.random() * palette.length)];
     const bright = 0.55 + Math.random() * 0.45;
@@ -197,15 +173,16 @@ export class Particles {
       const r = this.radii[i] * (0.85 + 0.15 * Math.sin(elapsed * 1.2 + this.offsets[i]));
       // drift toward center as they rise, then slightly outward near bloom
       const y = pos[i * 3 + 1];
-      const spread = y > 0.4 ? 0.25 + (y - 0.4) * 0.35 : 1.0;
-      pos[i * 3] = Math.cos(angle) * r * spread;
-      pos[i * 3 + 2] = Math.sin(angle) * r * spread;
+      const yRel = y - this.yMin;
+      const spread = yRel > 1.75 ? 0.25 + (yRel - 1.75) * 0.35 : 1.0;
+      pos[i * 3] = this.origin.x + Math.cos(angle) * r * spread;
+      pos[i * 3 + 2] = this.origin.z + Math.sin(angle) * r * spread;
 
       // twinkle size
       siz[i] = (0.35 + (i % 5) * 0.1) * (0.75 + 0.25 * Math.sin(elapsed * 2.0 + this.offsets[i]));
 
       // reset when too high
-      if (pos[i * 3 + 1] > 1.6) {
+      if (pos[i * 3 + 1] > this.yMax) {
         this._resetParticle(i, pos, col, siz, this.speeds, this.offsets, this.radii, this.palette, false);
       }
     }
