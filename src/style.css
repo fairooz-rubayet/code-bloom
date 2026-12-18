@@ -489,3 +489,98 @@ button {
   0%   { transform: translateX(-120%); }
   100% { transform: translateX(320%); }
 }
+
+/* ─── Flower nav ─── */
+.flower-nav {
+  position: absolute;
+  top: clamp(18px, 3.5vmin, 42px);
+  right: clamp(18px, 4vmin, 52px);
+  z-index: 20;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  pointer-events: auto;
+  max-width: min(52vw, 680px);
+}
+
+.flower-nav-label {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.28em;
+  color: var(--ink-faint);
+  text-transform: uppercase;
+  padding-top: 6px;
+  white-space: nowrap;
+}
+
+.flower-nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  justify-content: flex-end;
+}
+
+.flower-nav-link {
+  font-family: var(--mono);
+  font-size: 8px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(244, 233, 242, 0.45);
+  text-decoration: none;
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 0.25s ease, border-color 0.25s ease, text-shadow 0.25s ease;
+  white-space: nowrap;
+}
+
+.flower-nav-link:hover {
+  color: #ffe6f2;
+  border-bottom-color: rgba(255, 150, 200, 0.4);
+  text-shadow: 0 0 18px rgba(255, 95, 162, 0.25);
+}
+
+.flower-nav-link.active {
+  color: #ffd3e8;
+  border-bottom-color: rgba(255, 150, 200, 0.7);
+  text-shadow: 0 0 18px rgba(255, 95, 162, 0.3);
+}
+
+.flower-nav-link.accent {
+  color: rgba(127, 242, 230, 0.7);
+}
+
+.flower-nav-link.accent:hover,
+.flower-nav-link.accent.active {
+  color: #b8fff5;
+  border-bottom-color: rgba(127, 242, 230, 0.6);
+  text-shadow: 0 0 18px rgba(127, 242, 230, 0.25);
+}
+
+@media (max-width: 900px) {
+  .flower-nav {
+    top: auto;
+    bottom: clamp(18px, 3.5vmin, 28px);
+    right: clamp(18px, 4vmin, 52px);
+    left: clamp(18px, 4vmin, 52px);
+    max-width: none;
+    justify-content: flex-start;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .flower-nav-links {
+    justify-content: flex-start;
+    gap: 4px 12px;
+  }
+}
+
+@media (max-width: 700px) {
+  .flower-nav {
+    bottom: 16px;
+  }
+  .flower-nav-label { display: none; }
+  .flower-nav-link { font-size: 7px; letter-spacing: 0.14em; }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .flower-nav { display: none; }
+}

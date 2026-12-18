@@ -6,6 +6,7 @@ import { Atmosphere } from './effects/Atmosphere.js';
 import { Particles } from './effects/Particles.js';
 import { BloomAnimation } from './flower/BloomAnimation.js';
 import { UI } from './controls/UI.js';
+import { FLOWERS, GARDEN_LAYOUT } from './flowers.js';
 
 const canvas = document.getElementById('scene-canvas');
 const loading = document.getElementById('loading');
@@ -13,184 +14,71 @@ const loading = document.getElementById('loading');
 const reduceMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const prefersReducedMotion = reduceMotionQuery.matches;
 
+const page = window.__PAGE__ || { mode: 'single', flower: 'rose' };
+const isGarden = page.mode === 'garden';
+
 const sceneManager = new SceneManager(canvas, { reducedMotion: prefersReducedMotion });
+
+// Adjust camera for mode
+if (!isGarden) {
+  sceneManager.defaultCameraPos.set(0, 1.2, 5.4);
+  sceneManager.defaultTarget.set(0, 1.0, 0);
+  sceneManager.camera.position.copy(sceneManager.defaultCameraPos);
+  sceneManager.camera.lookAt(sceneManager.defaultTarget);
+  sceneManager.controls.target.copy(sceneManager.defaultTarget);
+  sceneManager.controls.minDistance = 2.6;
+  sceneManager.controls.maxDistance = 9.5;
+  if (sceneManager.scene.fog) sceneManager.scene.fog.density = 0.035;
+} else {
+  sceneManager.defaultCameraPos.set(0, 1.8, 8.5);
+  sceneManager.defaultTarget.set(0, 1.0, 0);
+  sceneManager.camera.position.copy(sceneManager.defaultCameraPos);
+  sceneManager.camera.lookAt(sceneManager.defaultTarget);
+  sceneManager.controls.target.copy(sceneManager.defaultTarget);
+  sceneManager.controls.minDistance = 3.5;
+  sceneManager.controls.maxDistance = 14.0;
+  if (sceneManager.scene.fog) sceneManager.scene.fog.density = 0.028;
+}
 
 // Build the world
 const atmosphere = new Atmosphere(sceneManager.scene);
 
-const FLOWERS = [
-  {
-    name: 'tulip-1-rose',
-    position: { x: 0.0, y: -1.35, z: 0.35 },
-    scale: 1.0,
-    rotationY: 0.0,
-    stemHeight: 2.35,
-    delay: 0.0,
-    palette: {
-      outer: ['#d84b86', '#c94a84', '#de5a96'],
-      outerGlow: ['#ff7fbc', '#ff6fb2', '#ff8ac5'],
-      inner: ['#e86aa5', '#d45f98', '#ef78b0'],
-      innerGlow: ['#ff9fd0', '#ff8fc4', '#ffa8d6'],
-      accent: '#7ff2e6'
-    }
-  },
-  {
-    name: 'tulip-2-lavender',
-    position: { x: -1.25, y: -1.35, z: -0.1 },
-    scale: 0.92,
-    rotationY: 0.7,
-    stemHeight: 2.2,
-    delay: 0.35,
-    palette: {
-      outer: ['#8b6fd6', '#7a5fc8', '#9a7ee6'],
-      outerGlow: ['#c4a8ff', '#b996ff', '#d2b8ff'],
-      inner: ['#a489f0', '#9475de', '#b59aff'],
-      innerGlow: ['#d8c6ff', '#ccb8ff', '#e6d6ff'],
-      accent: '#9ff5ec'
-    }
-  },
-  {
-    name: 'tulip-3-peach',
-    position: { x: 1.25, y: -1.35, z: -0.05 },
-    scale: 0.94,
-    rotationY: -0.6,
-    stemHeight: 2.25,
-    delay: 0.5,
-    palette: {
-      outer: ['#e07a6a', '#d86d5d', '#ec8a7a'],
-      outerGlow: ['#ffb3a3', '#ffa695', '#ffc2b5'],
-      inner: ['#f09a8a', '#e88979', '#f7aa9a'],
-      innerGlow: ['#ffd0c8', '#ffc4b8', '#ffe0d8'],
-      accent: '#ffe6a8'
-    }
-  },
-  {
-    name: 'tulip-4-crimson',
-    position: { x: -2.35, y: -1.35, z: 0.55 },
-    scale: 0.88,
-    rotationY: 1.2,
-    stemHeight: 2.05,
-    delay: 0.9,
-    palette: {
-      outer: ['#c83f5e', '#b83856', '#d64a6a'],
-      outerGlow: ['#ff7a98', '#ff6a8a', '#ff90aa'],
-      inner: ['#e05572', '#d44a66', '#ec6682'],
-      innerGlow: ['#ff9ab2', '#ff8ca6', '#ffb0c2'],
-      accent: '#ffd0da'
-    }
-  },
-  {
-    name: 'tulip-5-sun',
-    position: { x: 2.35, y: -1.35, z: 0.5 },
-    scale: 0.86,
-    rotationY: -1.1,
-    stemHeight: 2.0,
-    delay: 1.0,
-    palette: {
-      outer: ['#e2a84a', '#d99c3e', '#ecb45a'],
-      outerGlow: ['#ffd488', '#ffcc78', '#ffe0a0'],
-      inner: ['#f0bf62', '#e6b252', '#f8cc74'],
-      innerGlow: ['#ffe8b0', '#ffe0a0', '#fff0c8'],
-      accent: '#fff2b8'
-    }
-  },
-  {
-    name: 'tulip-6-cyan',
-    position: { x: -0.7, y: -1.35, z: -1.05 },
-    scale: 0.8,
-    rotationY: 0.35,
-    stemHeight: 1.95,
-    delay: 0.7,
-    palette: {
-      outer: ['#4fb7b0', '#45a8a2', '#5fc8c0'],
-      outerGlow: ['#92f0e8', '#7fe8e0', '#a8f8f0'],
-      inner: ['#6fd0c8', '#5fc4bc', '#82dcd4'],
-      innerGlow: ['#b0fff8', '#a0f5ee', '#c4fffa'],
-      accent: '#d6fff9'
-    }
-  },
-  {
-    name: 'tulip-7-violet',
-    position: { x: 0.85, y: -1.35, z: -1.1 },
-    scale: 0.82,
-    rotationY: -0.35,
-    stemHeight: 2.0,
-    delay: 0.8,
-    palette: {
-      outer: ['#a05ad8', '#9350ca', '#b06ae6'],
-      outerGlow: ['#d6a0ff', '#cc92ff', '#e4b4ff'],
-      inner: ['#b87aee', '#aa6ae0', '#c88aff'],
-      innerGlow: ['#ecccff', '#e4c0ff', '#f2daff'],
-      accent: '#b8fff2'
-    }
-  },
-  {
-    name: 'tulip-8-blush',
-    position: { x: -3.1, y: -1.35, z: -0.35 },
-    scale: 0.76,
-    rotationY: 1.7,
-    stemHeight: 1.85,
-    delay: 1.35,
-    palette: {
-      outer: ['#e8a0be', '#dea0b8', '#f0b0ca'],
-      outerGlow: ['#ffd0e4', '#ffc4da', '#ffdeea'],
-      inner: ['#f2bcd2', '#eab0c8', '#f8c8da'],
-      innerGlow: ['#ffe4f0', '#ffdae8', '#fff0f6'],
-      accent: '#d0fff6'
-    }
-  },
-  {
-    name: 'tulip-9-magenta',
-    position: { x: 3.1, y: -1.35, z: -0.3 },
-    scale: 0.78,
-    rotationY: -1.6,
-    stemHeight: 1.9,
-    delay: 1.45,
-    palette: {
-      outer: ['#d44fa0', '#c84696', '#e05aac'],
-      outerGlow: ['#ff90d0', '#ff82c8', '#ffa2da'],
-      inner: ['#ea6ab8', '#de5eac', '#f47ac4'],
-      innerGlow: ['#ffb8e4', '#ffaadc', '#ffc8ec'],
-      accent: '#a8f5ff'
-    }
-  },
-  {
-    name: 'tulip-10-coral',
-    position: { x: -1.9, y: -1.35, z: -1.35 },
-    scale: 0.72,
-    rotationY: 0.9,
-    stemHeight: 1.75,
-    delay: 1.2,
-    palette: {
-      outer: ['#f07a72', '#e46e66', '#f88a82'],
-      outerGlow: ['#ffb8b2', '#ffa8a2', '#ffc8c2'],
-      inner: ['#f59690', '#ea8a84', '#ffa6a0'],
-      innerGlow: ['#ffd4d0', '#ffc8c4', '#ffe0dc'],
-      accent: '#fff0c0'
-    }
-  },
-  {
-    name: 'tulip-11-blue',
-    position: { x: 2.0, y: -1.35, z: -1.25 },
-    scale: 0.74,
-    rotationY: -0.9,
-    stemHeight: 1.8,
-    delay: 1.3,
-    palette: {
-      outer: ['#6a86e2', '#5f7ad6', '#7a96ee'],
-      outerGlow: ['#a8c0ff', '#9cb4ff', '#bcd0ff'],
-      inner: ['#86a2f2', '#7894e8', '#96b2fa'],
-      innerGlow: ['#c8daff', '#bcd0ff', '#d8e6ff'],
-      accent: '#b8ffe8'
-    }
-  }
-];
+function getSingleFlower() {
+  const id = page.flower || 'rose';
+  return FLOWERS.find(f => f.id === id) || FLOWERS[0];
+}
 
+function buildConfigs() {
+  if (isGarden) {
+    return FLOWERS.map((f, i) => {
+      const g = GARDEN_LAYOUT[i] || GARDEN_LAYOUT[0];
+      return {
+        ...f,
+        position: g.position || { x: g.x, y: g.y, z: g.z },
+        scale: g.scale,
+        rotationY: g.rotationY,
+        stemHeight: g.stemHeight,
+        delay: g.delay
+      };
+    });
+  }
+  const f = getSingleFlower();
+  return [{
+    ...f,
+    position: { x: 0, y: -1.35, z: 0 },
+    scale: 1.0,
+    rotationY: f.rotationY ?? 0,
+    stemHeight: f.stemHeight ?? 2.35,
+    delay: 0
+  }];
+}
+
+const configs = buildConfigs();
 const tulips = [];
 const blooms = [];
 const particlesList = [];
 
-for (const cfg of FLOWERS) {
+for (const cfg of configs) {
   const tulip = new Tulip(sceneManager.scene, {
     name: cfg.name,
     position: cfg.position,
@@ -204,22 +92,39 @@ for (const cfg of FLOWERS) {
   });
   tulips.push(tulip);
 
-  const bloom = new BloomAnimation(tulip, { reducedMotion: prefersReducedMotion, delay: cfg.delay });
+  const bloom = new BloomAnimation(tulip, { reducedMotion: prefersReducedMotion, delay: cfg.delay || 0 });
   blooms.push(bloom);
 
+  const count = isGarden ? 34 : 90;
+  const spread = isGarden ? 0.28 * (cfg.scale || 1) : 0.35;
   const p = new Particles(sceneManager.scene, tulip, {
-    count: 38,
+    count,
     origin: new THREE.Vector3(cfg.position.x, 0, cfg.position.z),
-    spread: 0.28 * cfg.scale,
+    spread,
     yMin: -1.35,
-    yMax: cfg.position.y + (cfg.stemHeight || 2.2) * cfg.scale + 0.25,
+    yMax: cfg.position.y + (cfg.stemHeight || 2.2) * (cfg.scale || 1) + 0.25,
     palette: [cfg.palette.outerGlow[0], cfg.palette.innerGlow[0], cfg.palette.accent, '#ffd9ef']
   });
   particlesList.push(p);
 }
 
-// Frame the garden
+// Frame the scene
 sceneManager.setFocusTarget(new THREE.Vector3(0, 1.0, 0));
+
+// Page-specific labels
+const subtitleEl = document.querySelector('.subtitle');
+const statusLabelEl = document.querySelector('.status-label');
+const titleEl = document.querySelector('title');
+if (isGarden) {
+  if (subtitleEl) subtitleEl.textContent = 'A DIGITAL GARDEN, WRITTEN IN CODE';
+  if (statusLabelEl) statusLabelEl.textContent = 'GARDEN STATUS';
+  if (titleEl) titleEl.textContent = 'CODE BLOOM — A Digital Garden, Written in Code';
+} else {
+  const f = getSingleFlower();
+  if (subtitleEl) subtitleEl.textContent = f.name.toUpperCase() + ' — A DIGITAL FLOWER, WRITTEN IN CODE';
+  if (statusLabelEl) statusLabelEl.textContent = 'FLOWER STATUS';
+  if (titleEl) titleEl.textContent = 'CODE BLOOM — ' + f.name + ' (A Digital Flower)';
+}
 
 // Track bloom completion across all flowers
 let bloomedCount = 0;
@@ -284,8 +189,47 @@ requestAnimationFrame(() => {
   }, 900);
 });
 
+// Build navigation
+buildNav();
+
 // Kick off
 sceneManager.start();
 
 // Expose for debugging (handy during development)
-window.__codeBloom = { sceneManager, tulips, blooms, VERSION: '1.1.0-garden' };
+window.__codeBloom = { sceneManager, tulips, blooms, VERSION: '1.2.0-pages' };
+
+function buildNav() {
+  const nav = document.createElement('nav');
+  nav.className = 'flower-nav';
+  nav.setAttribute('aria-label', 'Flower pages');
+
+  const currentId = isGarden ? 'garden' : (getSingleFlower().id);
+
+  const makeLink = (href, label, id, accent) => {
+    const a = document.createElement('a');
+    a.className = 'flower-nav-link' + (id === currentId ? ' active' : '') + (accent ? ' accent' : '');
+    a.href = href;
+    a.textContent = label;
+    if (id === currentId) a.setAttribute('aria-current', 'page');
+    return a;
+  };
+
+  // Label
+  const label = document.createElement('span');
+  label.className = 'flower-nav-label';
+  label.textContent = isGarden ? 'GARDEN' : 'FLOWERS';
+  nav.appendChild(label);
+
+  const links = document.createElement('div');
+  links.className = 'flower-nav-links';
+
+  // Single flower pages
+  for (const f of FLOWERS) {
+    links.appendChild(makeLink(`./${f.page}`, f.name, f.id, false));
+  }
+  // Garden page
+  links.appendChild(makeLink('./garden.html', 'Garden', 'garden', true));
+
+  nav.appendChild(links);
+  document.getElementById('app').appendChild(nav);
+}

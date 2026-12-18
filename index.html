@@ -3,16 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="CODE BLOOM — a living garden of 3D tulips grown from ASCII characters and code." />
+    <meta name="description" content="CODE BLOOM — a living 3D tulip grown from ASCII characters and code." />
     <meta name="theme-color" content="#0a050d" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
-    <title>CODE BLOOM — A Digital Garden, Written in Code</title>
+    <title>CODE BLOOM — Rose (A Digital Flower)</title>
   </head>
   <body>
     <div id="app">
-      <canvas id="scene-canvas" aria-label="Interactive 3D ASCII tulip garden" role="img"></canvas>
+      <canvas id="scene-canvas" aria-label="Interactive 3D ASCII tulip flower" role="img"></canvas>
 
       <div class="overlay" id="overlay">
         <header class="masthead">
@@ -20,12 +20,12 @@
             <span class="logo-mark" aria-hidden="true">✦</span>
             <span class="logo-text">CODE BLOOM</span>
           </div>
-          <p class="subtitle">A DIGITAL GARDEN, WRITTEN IN CODE</p>
+          <p class="subtitle">ROSE — A DIGITAL FLOWER, WRITTEN IN CODE</p>
         </header>
 
         <div class="hud hud-left">
           <div class="status-block">
-            <span class="status-label">GARDEN STATUS</span>
+            <span class="status-label">FLOWER STATUS</span>
             <span class="status-value" id="status-value">
               <span class="status-dot" id="status-dot"></span>
               <span id="status-text">BLOOMING</span>
@@ -42,7 +42,7 @@
 
         <footer class="controls-bar">
           <p class="tagline">EVERY PETAL IS MADE OF CODE.</p>
-          <div class="controls" role="group" aria-label="Garden controls">
+          <div class="controls" role="group" aria-label="Flower controls">
             <button class="btn" id="btn-bloom" type="button" title="Replay the blooming animation">
               <span class="btn-icon" aria-hidden="true">&#8634;</span>
               <span class="btn-label">BLOOM AGAIN</span>
@@ -74,10 +74,11 @@
       <noscript>
         <div class="noscript">
           <h1>CODE BLOOM</h1>
-          <p>This living ASCII garden needs JavaScript to bloom. Please enable JavaScript and reload.</p>
+          <p>This living ASCII tulip needs JavaScript to bloom. Please enable JavaScript and reload.</p>
         </div>
       </noscript>
     </div>
+    <script>window.__PAGE__ = { mode: 'single', flower: 'rose' };</script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
