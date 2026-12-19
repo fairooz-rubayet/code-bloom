@@ -2,19 +2,19 @@
 
 **A digital flower, written in code.**
 
-CODE BLOOM is an interactive, animated 3D tulip built entirely from ASCII characters and programming symbols. The flower is procedurally generated with Three.js/WebGL — no flower photos, no image textures for petals, no pre-made 3D models. Every petal, leaf, and stem is geometry shaded with living code.
+CODE BLOOM is an interactive, animated 3D tulip built entirely from ASCII characters and programming symbols. The flower is procedurally generated with Three.js/WebGL, no flower photos, no image textures for petals, no pre-made 3D models. Every petal, leaf, and stem is geometry shaded with living code.
 
 ![CODE BLOOM](https://img.shields.io/badge/status-in%20full%20bloom-ff5fa2?style=flat-square) ![Three.js](https://img.shields.io/badge/Three.js-WebGL-black?style=flat-square) ![Vite](https://img.shields.io/badge/built%20with-Vite-7c6cff?style=flat-square)
 
 ## What it does
 
-- **Procedural 3D tulip** — Petals, stem, and leaves are built from custom BufferGeometry (curved, cupped petal surfaces) and assembled into a tulip.
-- **ASCII-as-material** — A custom shader maps a live ASCII/code texture onto the 3D surfaces, so characters follow the curves of the flower. The glyphs shimmer, scroll, and glow over time.
-- **Blooming animation** — On load the tulip grows from a closed bud: stem rises, outer petals unfold, inner petals follow, then the flower settles into a gentle breathing motion.
-- **Interactive camera** — Orbit (drag), zoom (scroll/pinch), smooth damping, auto-rotate when idle, and a reset button.
-- **Living atmosphere** — A dark cinematic background with subtle stars, floating dust, a soft ground glow, and tiny code particles rising along the stem.
-- **Controls** — Bloom again, toggle auto-rotate, reset camera, pause/resume.
-- **Accessible & responsive** — Works on desktop and mobile, respects `prefers-reduced-motion`, and shows a graceful fallback when WebGL is unavailable.
+- **Procedural 3D tulip**, Petals, stem, and leaves are built from custom BufferGeometry (curved, cupped petal surfaces) and assembled into a tulip.
+- **ASCII-as-material**, A custom shader maps a live ASCII/code texture onto the 3D surfaces, so characters follow the curves of the flower. The glyphs shimmer, scroll, and glow over time.
+- **Blooming animation**, On load the tulip grows from a closed bud: stem rises, outer petals unfold, inner petals follow, then the flower settles into a gentle breathing motion.
+- **Interactive camera**, Orbit (drag), zoom (scroll/pinch), smooth damping, auto-rotate when idle, and a reset button.
+- **Living atmosphere**, A dark cinematic background with subtle stars, floating dust, a soft ground glow, and tiny code particles rising along the stem.
+- **Controls**, Bloom again, toggle auto-rotate, reset camera, pause/resume.
+- **Accessible & responsive**, Works on desktop and mobile, respects `prefers-reduced-motion`, and shows a graceful fallback when WebGL is unavailable.
 
 ## Tech
 
@@ -147,4 +147,4 @@ https://<your-username>.github.io/<your-repo-name>/
 
 ## License
 
-MIT — make something beautiful with it.
+MIT, make something beautiful with it.

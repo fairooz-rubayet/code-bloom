@@ -118,12 +118,12 @@ const titleEl = document.querySelector('title');
 if (isGarden) {
   if (subtitleEl) subtitleEl.textContent = 'A DIGITAL GARDEN, WRITTEN IN CODE';
   if (statusLabelEl) statusLabelEl.textContent = 'GARDEN STATUS';
-  if (titleEl) titleEl.textContent = 'CODE BLOOM — A Digital Garden, Written in Code';
+  if (titleEl) titleEl.textContent = 'CODE BLOOM, A Digital Garden, Written in Code';
 } else {
   const f = getSingleFlower();
-  if (subtitleEl) subtitleEl.textContent = f.name.toUpperCase() + ' — A DIGITAL FLOWER, WRITTEN IN CODE';
+  if (subtitleEl) subtitleEl.textContent = f.name.toUpperCase() + ', A DIGITAL FLOWER, WRITTEN IN CODE';
   if (statusLabelEl) statusLabelEl.textContent = 'FLOWER STATUS';
-  if (titleEl) titleEl.textContent = 'CODE BLOOM — ' + f.name + ' (A Digital Flower)';
+  if (titleEl) titleEl.textContent = 'CODE BLOOM, ' + f.name + ' (A Digital Flower)';
 }
 
 // Track bloom completion across all flowers
